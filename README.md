@@ -71,7 +71,7 @@ Install only what you need:
 | Group | Install command | What's included |
 |-------|----------------|-----------------|
 | **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook, marimo |
-| **LLM** | `uv sync --extra llm` | LangChain with the Anthropic, OpenAI, Google and Ollama integrations |
+| **LLM** | `uv sync --extra llm` | LangChain with the Anthropic, OpenAI, Google, Ollama and OpenRouter integrations |
 | **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm |
 | **Dev** | `uv sync --extra dev` | ruff, pytest, sqlfluff, sqlnbfmt, nbstripout |
 | **All** | `uv sync --all-extras` | Everything above |
@@ -101,8 +101,9 @@ EMBEDDING_MODEL=openai:text-embedding-3-small  # default (used by the RAG notebo
 | OpenAI | `openai:` | `OPENAI_API_KEY` |
 | Google | `google_genai:` | `GOOGLE_API_KEY` |
 | Ollama | `ollama:` | none (local): [install Ollama](https://ollama.com), then `ollama pull llama3.2` |
+| [OpenRouter](https://openrouter.ai) | `openrouter:` | `OPENROUTER_API_KEY`: one key for every provider, e.g. `openrouter:anthropic/claude-opus-5.5` (chat) and `openrouter:openai/text-embedding-3-small` (embeddings) |
 
-Anthropic has no embedding models, so pair a Claude `LLM_MODEL` with an OpenAI, Google or Ollama `EMBEDDING_MODEL`.
+Anthropic has no embedding models, so pair a Claude `LLM_MODEL` with an OpenAI, Google, Ollama or OpenRouter `EMBEDDING_MODEL`.
 
 ### Shared helpers (`src/analytics_env/`)
 

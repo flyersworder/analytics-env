@@ -13,7 +13,12 @@ from analytics_env.llm import (
 
 @pytest.fixture(autouse=True)
 def fake_keys(monkeypatch):
-    for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY"):
+    for key in (
+        "ANTHROPIC_API_KEY",
+        "OPENAI_API_KEY",
+        "GOOGLE_API_KEY",
+        "OPENROUTER_API_KEY",
+    ):
         monkeypatch.setenv(key, "test-key")
     monkeypatch.delenv("LLM_MODEL", raising=False)
     monkeypatch.delenv("EMBEDDING_MODEL", raising=False)
@@ -53,3 +58,24 @@ def test_structured_uses_native_output_format_on_anthropic():
     bound = chain.first  # the model with its output settings bound
     assert "output_config" in bound.kwargs
     assert "tool_choice" not in bound.kwargs
+
+
+def test_openrouter_chat_model():
+    llm = get_chat_model("openrouter:anthropic/claude-opus-5.5")
+    assert type(llm).__name__ == "ChatOpenRouter"
+
+
+def test_openrouter_structured_output_is_not_forced_tool_call():
+    class Answer(BaseModel):
+        value: str
+
+    bound = structured(get_chat_model("openrouter:anthropic/claude-opus-5.5"), Answer)
+    assert "tool_choice" not in bound.first.kwargs
+
+
+def test_openrouter_embeddings_use_openai_compatible_endpoint():
+    emb = get_embeddings("openrouter:openai/text-embedding-3-small")
+    assert type(emb).__name__ == "OpenAIEmbeddings"
+    assert emb.openai_api_base == "https://openrouter.ai/api/v1"
+    assert emb.model == "openai/text-embedding-3-small"
+    assert emb.check_embedding_ctx_length is False

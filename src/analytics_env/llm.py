@@ -7,6 +7,7 @@ Pick a model with a ``provider:model`` string, either passed in or read from the
     openai:<model>                   (needs OPENAI_API_KEY)
     google_genai:gemini-3.8-flash    (needs GOOGLE_API_KEY)
     ollama:llama3.2                  (local, no key)
+    openrouter:anthropic/claude-opus-5.5   (one OPENROUTER_API_KEY for every model)
 
 Requires the ``llm`` extra: ``uv sync --extra llm``.
 """
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
 
 DEFAULT_LLM_MODEL = "anthropic:claude-opus-5-5"
 DEFAULT_EMBEDDING_MODEL = "openai:text-embedding-3-small"
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 
 def get_chat_model(model: str | None = None, **kwargs: Any) -> BaseChatModel:
@@ -36,11 +38,24 @@ def get_chat_model(model: str | None = None, **kwargs: Any) -> BaseChatModel:
 
 def get_embeddings(model: str | None = None, **kwargs: Any) -> Embeddings:
     """Return an embedding model for ``model``, ``$EMBEDDING_MODEL``, or the default."""
+    model = model or os.getenv("EMBEDDING_MODEL") or DEFAULT_EMBEDDING_MODEL
+    provider, _, name = model.partition(":")
+    if provider == "openrouter":
+        # LangChain has no OpenRouter embeddings class, but OpenRouter's endpoint
+        # is OpenAI-compatible. Send raw text: only OpenAI accepts token IDs.
+        from langchain_openai import OpenAIEmbeddings
+
+        return OpenAIEmbeddings(
+            model=name,
+            base_url=OPENROUTER_BASE_URL,
+            api_key=os.environ["OPENROUTER_API_KEY"],
+            check_embedding_ctx_length=False,
+            **kwargs,
+        )
+
     from langchain.embeddings import init_embeddings
 
-    return init_embeddings(
-        model or os.getenv("EMBEDDING_MODEL") or DEFAULT_EMBEDDING_MODEL, **kwargs
-    )
+    return init_embeddings(model, **kwargs)
 
 
 def structured(llm: BaseChatModel, schema: type) -> Runnable:
