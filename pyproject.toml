@@ -26,15 +26,12 @@ dependencies = [
 
 [project.optional-dependencies]
 llm = [
-    "chromadb>=1.0.0",
     "langchain>=1.0.0",
-    "langchain-anthropic>=0.3.0",
-    "langchain-chroma>=0.2.0",
-    "langchain-classic>=1.0.8",
-    "langchain-experimental>=0.3.4",
-    "langchain-google-genai>=2.0.7",
-    "langchain-ollama>=0.3.0",
-    "langchain-openai>=0.3.0",
+    "langchain-anthropic>=1.7.0",
+    "langchain-google-genai>=4.0.0",
+    "langchain-ollama>=1.0.0",
+    "langchain-openai>=1.0.0",
+    "langchain-openrouter>=0.3.0",
 ]
 pdf = [
     "docling>=2.37.0",
@@ -53,6 +50,13 @@ all = [
     "analytics-env[pdf]",
     "analytics-env[dev]",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/analytics_env"]
 
 [tool.ruff]
 line-length = 88
@@ -79,4 +83,4 @@ lint.extend-ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src"]
