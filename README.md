@@ -51,6 +51,7 @@ make lint && make test
 analytics-env/
 ├── notebooks/          # Jupyter notebooks and Quarto documents
 │   └── _quarto.yml     # Quarto rendering config (HTML + PDF)
+├── src/analytics_env/  # Reusable helpers imported by the notebooks (tested)
 ├── scripts/            # Standalone Python scripts
 ├── docs/               # Reference notes (metrics, regression, linear programming)
 ├── tests/              # pytest test suite
@@ -70,31 +71,45 @@ Install only what you need:
 | Group | Install command | What's included |
 |-------|----------------|-----------------|
 | **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook, marimo |
-| **LLM** | `uv sync --extra llm` | LangChain, langchain-openai, langchain-anthropic, langchain-google-genai, langchain-ollama, langchain-chroma, ChromaDB |
+| **LLM** | `uv sync --extra llm` | LangChain with the Anthropic, OpenAI, Google and Ollama integrations |
 | **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm |
 | **Dev** | `uv sync --extra dev` | ruff, pytest, sqlfluff, sqlnbfmt, nbstripout |
 | **All** | `uv sync --all-extras` | Everything above |
 
 ## LLM Workflows
 
-The template includes example notebooks for three LLM-driven analytics patterns:
+Three example notebooks for LLM-driven analytics. All use the same helper, `analytics_env.llm`, so switching provider is a one-line change in `.env`.
 
 | Notebook | Pattern | What it demonstrates |
 |----------|---------|---------------------|
-| [llm_code_generation.ipynb](notebooks/llm_code_generation.ipynb) | Code generation | Pandas DataFrame agent — ask questions in English, get code + results |
-| [llm_data_qa_rag.ipynb](notebooks/llm_data_qa_rag.ipynb) | Data Q&A with RAG | ChromaDB vector store + data dictionary retrieval for grounded answers |
-| [llm_automated_pipeline.ipynb](notebooks/llm_automated_pipeline.ipynb) | Automated pipeline | LCEL chain with Pydantic structured output for batch text processing |
+| [llm_text_to_sql.ipynb](notebooks/llm_text_to_sql.ipynb) | Text-to-SQL | Ask in English; the model writes DuckDB SQL that runs read-only, and fixes its own errors |
+| [llm_data_qa_rag.ipynb](notebooks/llm_data_qa_rag.ipynb) | Data Q&A with RAG | Retrieve the relevant data-dictionary entries and ground answers in them |
+| [llm_automated_pipeline.ipynb](notebooks/llm_automated_pipeline.ipynb) | Batch pipeline | Typed, structured output (Pydantic) over many rows of text, collected into a DataFrame |
 
-### Provider Setup
+### Choosing a model
 
-Each notebook supports multiple LLM providers. Set the relevant API key in `.env`:
+Set the model in `.env` as `provider:model` (see `.env.example`):
 
-| Provider | Env variable | Notes |
-|----------|-------------|-------|
-| OpenAI | `OPENAI_API_KEY` | GPT-4o, text-embedding-3-small |
-| Anthropic | `ANTHROPIC_API_KEY` | Claude Sonnet |
-| Google | `GOOGLE_API_KEY` | Gemini 2.5 Flash |
-| Ollama | (none — local) | [Install Ollama](https://ollama.com), then `ollama pull llama3.2` |
+```bash
+LLM_MODEL=anthropic:claude-opus-5-5          # default
+EMBEDDING_MODEL=openai:text-embedding-3-small  # default (used by the RAG notebook)
+```
+
+| Provider | Prefix | Key in `.env` |
+|----------|--------|---------------|
+| Anthropic | `anthropic:` | `ANTHROPIC_API_KEY` |
+| OpenAI | `openai:` | `OPENAI_API_KEY` |
+| Google | `google_genai:` | `GOOGLE_API_KEY` |
+| Ollama | `ollama:` | none (local): [install Ollama](https://ollama.com), then `ollama pull llama3.2` |
+
+Anthropic has no embedding models, so pair a Claude `LLM_MODEL` with an OpenAI, Google or Ollama `EMBEDDING_MODEL`.
+
+### Shared helpers (`src/analytics_env/`)
+
+| Module | What it does |
+|--------|--------------|
+| `llm.py` | `get_chat_model()`, `get_embeddings()` and `structured()`, which requests native structured output the same way on every provider |
+| `sql.py` | Loads DataFrames into a locked-down DuckDB (no file or network access) and runs only single `SELECT` statements |
 
 ### Local Models with Ollama
 
