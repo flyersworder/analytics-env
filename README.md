@@ -13,10 +13,11 @@ A standardized analytics environment template with pre-configured tooling for da
 
 - **Dependency management** with [uv](https://docs.astral.sh/uv/) and modular dependency groups (core, llm, pdf, dev)
 - **Code quality** via [prek](https://github.com/j178/prek) git hooks — ruff (lint + format, `.py` and `.ipynb`), sqlfluff, sqlnbfmt, nbstripout
-- **SQL formatting** in Jupyter notebooks with sqlnbfmt
-- **Testing** with pytest and automated notebook validation
+- **SQL in notebooks** with DuckDB and `%%sql` cells (jupysql), formatted on commit by sqlnbfmt
+- **Testing** with pytest: helper unit tests, plus every notebook executed end to end in CI (LLM calls replaced by stand-in models, so no keys or cost)
+- **Agent-ready**: `AGENTS.md` gives coding agents (Claude Code, Codex, Cursor, ...) the commands and conventions
 - **CI/CD** with GitHub Actions (lint + test on every PR)
-- **LLM workflows** — example notebooks for code generation, RAG data Q&A, and automated pipelines with multi-provider support (OpenAI, Anthropic, Google, Ollama)
+- **LLM workflows**: example notebooks for text-to-SQL, RAG data Q&A and batch structured extraction, with any provider (Anthropic, OpenAI, Google, Ollama, OpenRouter)
 - **Notebook rendering** with Quarto (HTML and PDF with Plotly support)
 
 ## Quick Start
@@ -49,11 +50,11 @@ make lint && make test
 
 ```
 analytics-env/
+├── AGENTS.md           # Instructions for coding agents
 ├── notebooks/          # Jupyter notebooks and Quarto documents
 │   └── _quarto.yml     # Quarto rendering config (HTML + PDF)
 ├── src/analytics_env/  # Reusable helpers imported by the notebooks (tested)
 ├── scripts/            # Standalone Python scripts
-├── docs/               # Reference notes (metrics, regression, linear programming)
 ├── tests/              # pytest test suite
 ├── data/               # Local data (gitignored)
 ├── pyproject.toml      # Project config, dependencies, tool settings
@@ -70,11 +71,15 @@ Install only what you need:
 
 | Group | Install command | What's included |
 |-------|----------------|-----------------|
-| **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook, marimo |
+| **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook |
 | **LLM** | `uv sync --extra llm` | LangChain with the Anthropic, OpenAI, Google, Ollama and OpenRouter integrations |
 | **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm |
 | **Dev** | `uv sync --extra dev` | ruff, pytest, sqlfluff, sqlnbfmt, nbstripout |
 | **All** | `uv sync --all-extras` | Everything above |
+
+## SQL Notebook
+
+[sql_analysis.ipynb](notebooks/sql_analysis.ipynb) shows DuckDB with `%%sql` cells: aggregates, CTEs and window functions, saving a query result as a DataFrame for a chart, and querying a Parquet file in place.
 
 ## LLM Workflows
 
@@ -147,8 +152,11 @@ make format   # Auto-fix with ruff (lint fixes + formatting)
 ### Testing
 
 ```bash
-make test
+make test                          # everything, including running every notebook
+uv run pytest -m "not notebooks"   # fast unit tests only
 ```
+
+`tests/test_notebooks_execute.py` runs each notebook top to bottom. LLM calls are swapped for stand-in models (`tests/notebook_fakes.py`), so this needs no API keys, but it does need network access for the seaborn sample datasets. A notebook that needs data not in the repo goes in `NEEDS_PRIVATE_DATA` in that file.
 
 ### Rendering notebooks
 
@@ -164,6 +172,6 @@ make docs     # Render via Quarto
 | `make setup-all` | Same, plus the PDF extra |
 | `make lint` | Run all git hooks on all files (same as CI) |
 | `make format` | Auto-fix code style |
-| `make test` | Run pytest |
+| `make test` | Run pytest, including executing every notebook |
 | `make docs` | Render notebooks with Quarto (needs Quarto installed) |
 | `make clean` | Remove caches and build artifacts |
