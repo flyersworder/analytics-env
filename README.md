@@ -55,7 +55,6 @@ analytics-env/
 │   └── _quarto.yml     # Quarto rendering config (HTML + PDF)
 ├── src/analytics_env/  # Reusable helpers imported by the notebooks (tested)
 ├── scripts/            # Standalone Python scripts
-├── docs/               # Reference notes (metrics, regression, linear programming)
 ├── tests/              # pytest test suite
 ├── data/               # Local data (gitignored)
 ├── pyproject.toml      # Project config, dependencies, tool settings
@@ -72,7 +71,7 @@ Install only what you need:
 
 | Group | Install command | What's included |
 |-------|----------------|-----------------|
-| **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook, marimo |
+| **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook |
 | **LLM** | `uv sync --extra llm` | LangChain with the Anthropic, OpenAI, Google, Ollama and OpenRouter integrations |
 | **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm |
 | **Dev** | `uv sync --extra dev` | ruff, pytest, sqlfluff, sqlnbfmt, nbstripout |
