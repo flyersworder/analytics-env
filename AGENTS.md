@@ -30,7 +30,7 @@ Before finishing any change, run `make lint` and `make test`. Both must pass.
 
 ## Conventions
 
-**Dependencies.** Use uv; don't hand-edit `uv.lock`. Add core packages with `uv add <pkg>`, optional ones with `uv add --optional <llm|pdf|dev> <pkg>`. The `pdf` extra pulls in PyTorch (several GB), so keep it optional. When you bump ruff, sqlfluff, sqlnbfmt or nbstripout in `uv.lock`, set the matching `rev:` in `.pre-commit-config.yaml` too: CI lints through the hooks.
+**Dependencies.** Use uv; don't hand-edit `uv.lock`. Add core packages with `uv add <pkg>`, optional ones with `uv add --optional <llm|pdf|dev> <pkg>`. The `pdf` extra pulls in PyTorch (several GB), so keep it optional. When you bump ruff, sqlfluff, sqlnbfmt or nbstripout in `uv.lock`, set the matching `rev:` in `.pre-commit-config.yaml` too: CI lints through the hooks, and `tests/test_hook_versions.py` fails until they match.
 
 **LLM code.**
 - Get models only through `analytics_env.llm`: `get_chat_model()` and `get_embeddings()`. They read `LLM_MODEL` / `EMBEDDING_MODEL` (`provider:model`, e.g. `anthropic:claude-opus-5-5`, `openrouter:anthropic/claude-opus-5.5`). Don't construct provider classes or hard-code models in notebooks.
