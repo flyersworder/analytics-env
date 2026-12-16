@@ -1,24 +1,32 @@
-.PHONY: setup lint format test docs clean
+.PHONY: setup setup-all lint format test docs clean
 
+# Core + LLM + dev tooling. The pdf extra pulls in docling/torch (several GB),
+# so it is opt-in via `make setup-all`.
 setup:
+	uv sync --extra llm --extra dev
+	prek install
+
+setup-all:
 	uv sync --all-extras
 	prek install
 
+# Runs every hook, exactly as CI does.
 lint:
-	uv run ruff check .
-	uv run black --check .
+	prek run --all-files
 
 format:
 	uv run ruff check --fix .
-	uv run black .
+	uv run ruff format .
 
 test:
 	uv run pytest -v
 
+# Requires Quarto (https://quarto.org/docs/get-started/). `uv run` puts the
+# project venv on PATH so Quarto executes notebooks with the right Python.
 docs:
 	cd notebooks && uv run quarto render
 
 clean:
-	rm -rf .ruff_cache .pytest_cache __pycache__
+	rm -rf .ruff_cache .pytest_cache
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name .ipynb_checkpoints -exec rm -rf {} + 2>/dev/null || true

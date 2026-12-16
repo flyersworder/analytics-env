@@ -7,3 +7,15 @@ updates:
       day: "monday"
     labels:
       - "dependencies"
+
+  # Keeps uv.lock fresh. Grouped so routine bumps arrive as one PR, not dozens.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+    groups:
+      python-minor-patch:
+        update-types: ["minor", "patch"]
