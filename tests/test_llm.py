@@ -48,8 +48,9 @@ def test_embeddings_env(monkeypatch):
 
 
 def test_structured_uses_native_output_format_on_anthropic():
-    """Forced tool calls (LangChain's Anthropic default) are rejected by current
-    Claude models; native structured output must be used instead."""
+    """LangChain's default uses a tool call that current Claude models either
+    reject (forced) or may skip (not forced); native structured output is
+    reliable."""
 
     class Answer(BaseModel):
         value: str

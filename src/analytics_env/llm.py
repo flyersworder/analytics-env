@@ -62,7 +62,8 @@ def structured(llm: BaseChatModel, schema: type) -> Runnable:
     """Bind ``schema`` as the model's output format, the same way on every provider.
 
     ``json_schema`` uses each provider's native structured-output mode. LangChain's
-    Anthropic default (``function_calling``) forces a tool call, which current
-    Claude models reject.
+    default (``function_calling``) uses a tool call instead. ChatOpenRouter forces
+    that call, which current Claude models reject; ChatAnthropic doesn't force it
+    for those models, so the model may answer without calling it.
     """
     return llm.with_structured_output(schema, method="json_schema")
