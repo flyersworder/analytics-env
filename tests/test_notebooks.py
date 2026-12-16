@@ -8,6 +8,7 @@ from pathlib import Path
 
 import nbformat
 import pytest
+from IPython.core.inputtransformer2 import TransformerManager
 
 NOTEBOOKS_DIR = Path("notebooks")
 NOTEBOOKS = sorted(NOTEBOOKS_DIR.glob("*.ipynb"))
@@ -23,12 +24,9 @@ def _top_level_imports(nb):
     for cell in nb.cells:
         if cell.cell_type != "code":
             continue
-        # Drop IPython magics and shell escapes, which aren't valid Python.
-        source = "\n".join(
-            line
-            for line in cell.source.splitlines()
-            if not line.lstrip().startswith(("%", "!"))
-        )
+        # Let IPython rewrite magics (%x, %%sql, !cmd, x = !cmd, obj?) into
+        # plain Python, exactly as the kernel would, before parsing.
+        source = TransformerManager().transform_cell(cell.source)
         for node in ast.walk(ast.parse(source)):
             if isinstance(node, ast.Import):
                 yield from (alias.name.split(".")[0] for alias in node.names)
@@ -54,3 +52,16 @@ def test_notebook_imports_are_installed(notebook_path):
         }
     )
     assert not missing, f"{notebook_path.name} imports missing modules: {missing}"
+
+
+def test_import_scan_handles_ipython_syntax():
+    """Cell magics, shell escapes and help syntax must not break the scan."""
+    nb = nbformat.v4.new_notebook(
+        cells=[
+            nbformat.v4.new_code_cell("%%sql\nSELECT * FROM tips"),
+            nbformat.v4.new_code_cell("files = !ls\nimport json"),
+            nbformat.v4.new_code_cell("%matplotlib inline\nfrom pathlib import Path"),
+            nbformat.v4.new_code_cell("Path?"),
+        ]
+    )
+    assert set(_top_level_imports(nb)) == {"json", "pathlib"}
