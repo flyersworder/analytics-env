@@ -26,7 +26,7 @@ def _serialize_and_merge_rows(raw_table):
 
     # Clean header and data rows
     header = [
-        str(h).replace("\n", " ").strip() if h else f"column_{i+1}"
+        str(h).replace("\n", " ").strip() if h else f"column_{i + 1}"
         for i, h in enumerate(raw_table[0])
     ]
     data_rows = [

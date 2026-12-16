@@ -3,8 +3,9 @@
 [sqlfluff]
 # General configurations for SQLFluff
 
-# Set the SQL dialect (e.g., ansi, postgres, mysql)
-dialect = postgres
+# SQL dialect: duckdb matches the template's default engine.
+# Change to postgres, bigquery, snowflake, ... for your warehouse.
+dialect = duckdb
 
 # Use Jinja templater for SQL files
 templater = jinja
@@ -99,7 +100,7 @@ ignore_words_regex = None
 [sqlfluff:rules:capitalisation.identifiers]
 # Capitalization settings for identifiers
 
-# Enforce uppercase for identifiers
+# Identifiers: any case, but consistent within a file
 extended_capitalisation_policy = consistent
 
 ignore_words = None

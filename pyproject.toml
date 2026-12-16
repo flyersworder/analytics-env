@@ -6,11 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.2.1",
-    "getdaft>=0.3.13",
     "ipywidgets>=8.1.5",
     "jupysql>=0.10.14",
-    "kaleido==0.2.1",
-    "langextract>=1.0.8",
+    "kaleido>=1.0.0",
     "marimo>=0.11.30",
     "matplotlib>=3.9.2",
     "nbformat>=5.10.4",
@@ -23,42 +21,32 @@ dependencies = [
     "seaborn>=0.13.2",
     "statsmodels>=0.14.4",
     "tabulate>=0.9.0",
-    "thefuzz>=0.22.1",
     "tqdm>=4.67.1",
 ]
 
 [project.optional-dependencies]
 llm = [
     "chromadb>=1.0.0",
-    "langchain>=0.3.13",
+    "langchain>=1.0.0",
     "langchain-anthropic>=0.3.0",
     "langchain-chroma>=0.2.0",
     "langchain-classic>=1.0.8",
     "langchain-experimental>=0.3.4",
     "langchain-google-genai>=2.0.7",
-    "langchain-google-vertexai>=2.0.9",
     "langchain-ollama>=0.3.0",
     "langchain-openai>=0.3.0",
-    "tavily-python>=0.5.0",
 ]
 pdf = [
     "docling>=2.37.0",
-    "pdf2docx>=0.5.8",
     "pdfplumber>=0.11.7",
     "pymupdf4llm>=0.0.17",
-    "reportlab>=4.3.1",
 ]
 dev = [
-    "astor>=0.8.1",
-    "black>=24.10.0",
-    "nbqa>=1.9.1",
     "nbstripout>=0.8.1",
     "pytest>=8.4.2",
-    "ruff>=0.8.0",
+    "ruff>=0.16.0",
     "sqlfluff>=3.2.4",
-    "sqlglot[rs]>=25.25.1",
     "sqlnbfmt>=0.1.0",
-    "sqlparse>=0.5.1",
 ]
 all = [
     "analytics-env[llm]",

@@ -12,7 +12,7 @@ A standardized analytics environment template with pre-configured tooling for da
 ## Features
 
 - **Dependency management** with [uv](https://docs.astral.sh/uv/) and modular dependency groups (core, llm, pdf, dev)
-- **Code quality** via [prek](https://github.com/j178/prek) git hooks — ruff, black, sqlfluff, nbqa, nbstripout
+- **Code quality** via [prek](https://github.com/j178/prek) git hooks — ruff (lint + format, `.py` and `.ipynb`), sqlfluff, sqlnbfmt, nbstripout
 - **SQL formatting** in Jupyter notebooks with sqlnbfmt
 - **Testing** with pytest and automated notebook validation
 - **CI/CD** with GitHub Actions (lint + test on every PR)
@@ -26,6 +26,8 @@ A standardized analytics environment template with pre-configured tooling for da
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/) — `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - [prek](https://github.com/j178/prek) — `brew install prek` or `uv tool install prek`
+- [Quarto](https://quarto.org/docs/get-started/) — optional, only for `make docs`
+- Chrome — needed for static Plotly export (PNG/PDF) via kaleido; without it, run `uv run plotly_get_chrome`
 
 ### Setup
 
@@ -35,7 +37,7 @@ cd analytics-env
 make setup
 ```
 
-This installs all dependencies and configures git hooks.
+This installs the core, LLM and dev dependencies and configures git hooks. Use `make setup-all` to add the PDF extra (docling pulls in PyTorch, several GB).
 
 ### Verify
 
@@ -50,13 +52,13 @@ analytics-env/
 ├── notebooks/          # Jupyter notebooks and Quarto documents
 │   └── _quarto.yml     # Quarto rendering config (HTML + PDF)
 ├── scripts/            # Standalone Python scripts
-├── docs/               # Documentation and presentations
+├── docs/               # Reference notes (metrics, regression, linear programming)
 ├── tests/              # pytest test suite
-├── models/             # Trained model storage
+├── data/               # Local data (gitignored)
 ├── pyproject.toml      # Project config, dependencies, tool settings
 ├── .pre-commit-config.yaml  # Hook definitions (used by prek)
 ├── .sqlfluff           # SQL linting rules
-├── config.yaml         # SQL formatting config for sqlnbfmt
+├── config.yaml         # SQL-in-notebook formatting config for sqlnbfmt
 ├── Makefile            # Common task runner
 └── .env.example        # Required environment variables (copy to .env)
 ```
@@ -67,10 +69,10 @@ Install only what you need:
 
 | Group | Install command | What's included |
 |-------|----------------|-----------------|
-| **Core** | `uv sync` | pandas, scipy, plotly, duckdb, matplotlib, seaborn, statsmodels, notebook, marimo |
-| **LLM** | `uv sync --extra llm` | LangChain, langchain-openai, langchain-anthropic, langchain-ollama, langchain-chroma, ChromaDB |
-| **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm, pdf2docx, reportlab |
-| **Dev** | `uv sync --extra dev` | black, ruff, pytest, sqlfluff, sqlglot, nbqa, nbstripout |
+| **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook, marimo |
+| **LLM** | `uv sync --extra llm` | LangChain, langchain-openai, langchain-anthropic, langchain-google-genai, langchain-ollama, langchain-chroma, ChromaDB |
+| **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm |
+| **Dev** | `uv sync --extra dev` | ruff, pytest, sqlfluff, sqlnbfmt, nbstripout |
 | **All** | `uv sync --all-extras` | Everything above |
 
 ## LLM Workflows
@@ -122,8 +124,8 @@ prek run --all-files
 ### Linting and formatting
 
 ```bash
-make lint     # Check style (ruff + black)
-make format   # Auto-fix style
+make lint     # Run every git hook on all files (same as CI)
+make format   # Auto-fix with ruff (lint fixes + formatting)
 ```
 
 ### Testing
@@ -142,9 +144,10 @@ make docs     # Render via Quarto
 
 | Target | Description |
 |--------|-------------|
-| `make setup` | Install all deps + git hooks |
-| `make lint` | Check code style |
+| `make setup` | Install core + LLM + dev deps and git hooks |
+| `make setup-all` | Same, plus the PDF extra |
+| `make lint` | Run all git hooks on all files (same as CI) |
 | `make format` | Auto-fix code style |
 | `make test` | Run pytest |
-| `make docs` | Render Quarto notebooks |
+| `make docs` | Render notebooks with Quarto (needs Quarto installed) |
 | `make clean` | Remove caches and build artifacts |
