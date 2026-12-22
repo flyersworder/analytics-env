@@ -9,7 +9,7 @@ exclude: |
 
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
       # Lint + format .py and .ipynb natively (no nbQA needed).
       - id: ruff-check
@@ -17,14 +17,14 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/flyersworder/sqlnbfmt
-    rev: v0.6.0
+    rev: v0.6.1
     hooks:
       - id: sqlnbfmt
         types: [jupyter]
         args: [--config, config.yaml]
 
   - repo: https://github.com/sqlfluff/sqlfluff
-    rev: 4.6.0
+    rev: 4.6.1
     hooks:
       # Dialect and rules come from .sqlfluff.
       - id: sqlfluff-fix
