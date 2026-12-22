@@ -1,4 +1,4 @@
-.PHONY: setup setup-all lint format test docs clean
+.PHONY: setup setup-all lint format sync-hooks test docs clean
 
 # Core + LLM + dev tooling. The pdf extra pulls in docling/torch (several GB),
 # so it is opt-in via `make setup-all`.
@@ -17,6 +17,10 @@ lint:
 format:
 	uv run ruff check --fix .
 	uv run ruff format .
+
+# Dependabot bumps uv.lock but not the hook revs; this brings them back in line.
+sync-hooks:
+	uv run python scripts/sync_hook_versions.py
 
 test:
 	uv run pytest -v

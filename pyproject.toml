@@ -82,7 +82,7 @@ lint.extend-ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "scripts"]
 markers = [
     "notebooks: executes notebooks end to end (slower; needs network for sample data)",
 ]
