@@ -172,6 +172,7 @@ make docs     # Render via Quarto
 | `make setup-all` | Same, plus the PDF extra |
 | `make lint` | Run all git hooks on all files (same as CI) |
 | `make format` | Auto-fix code style |
+| `make sync-hooks` | Set git hook versions to those in `uv.lock` (run when a Dependabot PR fails `test_hook_versions.py`) |
 | `make test` | Run pytest, including executing every notebook |
 | `make docs` | Render notebooks with Quarto (needs Quarto installed) |
 | `make clean` | Remove caches and build artifacts |
