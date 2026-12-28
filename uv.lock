@@ -951,14 +951,14 @@ wheels = [
 
 [[package]]
 name = "docling"
-version = "2.159.1"
+version = "2.159.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docling-slim", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/13/90/1e16e94d6172e60704468df9f67368dae75997d44045235d1ad76577240e/docling-2.159.1.tar.gz", hash = "sha256:8131b29b6cad594bc8fa2ef631c5facae57bcfc383830e52736cc27f05c374d5", size = 9315, upload-time = "2026-12-16T13:13:54.714Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/10/a43a65e7a2237fbbb26a92aa9578fc206a4d15d1fc6df018a3a1b751a2b7/docling-2.159.2.tar.gz", hash = "sha256:f781d8c813cd05ef3c96aadd12485d3d3563d6e8dc1b85d300cd57e0cc241c23", size = 9315, upload-time = "2026-12-23T16:23:48.672Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/95/af574f6251121220578f8da7cb1a0dfb85a67e63e2b4d17aba85bffe5c70/docling-2.159.1-py3-none-any.whl", hash = "sha256:5eab558dfc76785cf489cba7f579a0399bd0466f96fc91cca7b1a410af4e17a3", size = 5367, upload-time = "2026-12-16T13:13:53.485Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/67/05e6e063cf990aa5a92a39a7cda4b5cf3cb0b135d4e5371c3c03847feb10/docling-2.159.2-py3-none-any.whl", hash = "sha256:b11dd0760c14829e8640cf7a639620085db3d5043a8f7624783411217f27aeb1", size = 5366, upload-time = "2026-12-23T16:23:47.549Z" },
 ]
 
 [[package]]
@@ -1051,7 +1051,7 @@ wheels = [
 
 [[package]]
 name = "docling-slim"
-version = "2.159.1"
+version = "2.159.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -1064,9 +1064,9 @@ dependencies = [
     { name = "requests" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/05/11/5e8550f15030ce9e7a2fde94fcc2335a8e17407b4e5bb4e56cd49fd7ee40/docling_slim-2.159.1.tar.gz", hash = "sha256:d8b260e8b3043c6d8b10583f03f5585a4e403b3e6134dc6edbe40b1c9c949d3f", size = 1224216, upload-time = "2026-12-16T13:12:11.347Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5d/c3/406bd1129ff986ede0256c8cfc707e385952ff7726f0d1ca4cbfbdcb411d/docling_slim-2.159.2.tar.gz", hash = "sha256:564f3d988470e92da57a2b1e38856d5b03bea039190f8b5865caf83423481587", size = 1233275, upload-time = "2026-12-23T16:22:19.463Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/56/49bacaba2eba4b7518f0c732e6e1455bd3cb662c30ba746b5bb9c162cf33/docling_slim-2.159.1-py3-none-any.whl", hash = "sha256:e4fa1333241cca42360792ea2416ae6737cd6ef5d36433bd8dcb22660099b3d4", size = 1453159, upload-time = "2026-12-16T13:12:09.546Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/2b/32cb7425a9478a75bd4d70acf7378ab345c6ce771d89bc0e6dccc29ce103/docling_slim-2.159.2-py3-none-any.whl", hash = "sha256:4b77c3dd2755c5c46ea0e9448de1d8c989ad67e46a50fbbd15475a9da31f213f", size = 1462570, upload-time = "2026-12-23T16:22:17.401Z" },
 ]
 
 [package.optional-dependencies]
@@ -2159,30 +2159,30 @@ wheels = [
 
 [[package]]
 name = "langchain"
-version = "1.7.0"
+version = "1.7.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "langchain-core" },
     { name = "langgraph" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/75/a1/0fd122b43291056eafa256d407711f693ec5c2594ded380722f1d77f82ca/langchain-1.7.0.tar.gz", hash = "sha256:3bc542540004ad1af9390593f774e16601068eb6e82e1f36364a3b89ef5d74d4", size = 756447, upload-time = "2026-12-15T00:01:13.203Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/c7/45904e7289783b3c4b25e8115b1ef6df8d52c6fd46f65c1a81ced609cec8/langchain-1.7.1.tar.gz", hash = "sha256:764a3f4827b328217d213df3f3e984bc3af2ea74644a3a9bcffecf6329931cd1", size = 807754, upload-time = "2026-12-21T06:49:44.359Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/ae/ed36e09dd08013b2b84fd723eeab04e4b7d49518543390aeb32bf463e9ba/langchain-1.7.0-py3-none-any.whl", hash = "sha256:5ba88989e2d3f06e25f82f71bbf9f62f1a7813a9363ff532416f21d23552c89e", size = 192789, upload-time = "2026-12-15T00:01:11.119Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/60/69fe7376f889c43d2c99e7368eaaeefdb9a908ebababc3861c902fd98050/langchain-1.7.1-py3-none-any.whl", hash = "sha256:23d3d32b8e8b1eb0409f14d27acf0edbfd606831ee3cfc43ed9e5cfc56cec9fa", size = 193896, upload-time = "2026-12-21T06:49:43.033Z" },
 ]
 
 [[package]]
 name = "langchain-anthropic"
-version = "1.9.1"
+version = "1.9.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anthropic" },
     { name = "langchain-core" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/69/dd/e53678d30304f480637bcc2777db2b9e087874ccd0246cacdac2733fc760/langchain_anthropic-1.9.1.tar.gz", hash = "sha256:ca04bf4c97425cff45474333fc045811dd523f077e1b3a28e9125e1079def098", size = 762068, upload-time = "2026-12-11T23:07:44.626Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/78/0d8621481afba0ff7157f5cb8daf6cf3f20f4cee7a1911e3f6d663753111/langchain_anthropic-1.9.3.tar.gz", hash = "sha256:b3d50cf02ab6cbe7a3c158a0aa8cf7d4058322f225f493f23f7e64da533bd3b9", size = 816867, upload-time = "2026-12-22T16:06:37.64Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/0b/cda0733f11a50a0d2cc7eed28811f5027573b567f9efe3e9935dffdc0442/langchain_anthropic-1.9.1-py3-none-any.whl", hash = "sha256:228546f3526b4155c112b7b973e259721f158375f5919c29f907301fb0f69a1b", size = 75388, upload-time = "2026-12-11T23:07:43.124Z" },
+    { url = "https://files.pythonhosted.org/packages/91/42/c99e0c0bba0ea95be23514e2ffab9f4af9e5fbe91dea266d1567a2400727/langchain_anthropic-1.9.3-py3-none-any.whl", hash = "sha256:6e3d2b18407917ea4bababe06e6d5990274a8cb1c0db45a81058b38a4ca73ce2", size = 76785, upload-time = "2026-12-22T16:06:36.395Z" },
 ]
 
 [[package]]
@@ -2210,7 +2210,7 @@ wheels = [
 
 [[package]]
 name = "langchain-google-genai"
-version = "4.6.0"
+version = "4.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filetype" },
@@ -2218,9 +2218,9 @@ dependencies = [
     { name = "langchain-core" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/66/bc/2cd365e649a52d4d515f59b87ba457c770e7a1cd0b3b3474936d2623045b/langchain_google_genai-4.6.0.tar.gz", hash = "sha256:dafaa7bef5bdf0f2ae2467c9f4c5338b6afabf67c2c6381145580bc5c66f840b", size = 551344, upload-time = "2026-12-08T14:46:07.618Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d8/89/94e1a86b0d677c9ad7e061126be06b75c1ce70584eac2a60768861bd036e/langchain_google_genai-4.6.1.tar.gz", hash = "sha256:45464292673e5a7052188c7938a278222018554de2b084df27b3a92d81909e35", size = 559119, upload-time = "2026-12-21T18:00:29.295Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/07/ae/4afe4f896c117619b750184c15d4cb173498817784943e9925ed3b7ecb0e/langchain_google_genai-4.6.0-py3-none-any.whl", hash = "sha256:f675cbdb5c82151a97e52126bdcd52ef133ad777993cf3f7327b68d997d698b1", size = 185735, upload-time = "2026-12-08T14:46:06.616Z" },
+    { url = "https://files.pythonhosted.org/packages/20/9a/fdc87bad243569f0a19064eae6898171482386d11c822dc6313886e5a011/langchain_google_genai-4.6.1-py3-none-any.whl", hash = "sha256:ccaf6522c24b5ee64e1e25e32afcea4861cefcfabe6b1edd1e7ba1eb1a47188a", size = 188558, upload-time = "2026-12-21T18:00:28.078Z" },
 ]
 
 [[package]]
@@ -2253,15 +2253,15 @@ wheels = [
 
 [[package]]
 name = "langchain-openrouter"
-version = "0.3.0"
+version = "0.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "langchain-core" },
     { name = "openrouter" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/81/bc/71a55fbc2c0f987e7a0116b4ea278c4e34ff8effc7d7144c40d9c9acba1a/langchain_openrouter-0.3.0.tar.gz", hash = "sha256:673f00f19ff34e1d173b9d4b2269e525c4971c2a405f8a56cc63aeb46f80b02e", size = 159616, upload-time = "2026-11-19T15:03:05.778Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/a4/8bc93da6b29afc80641560a7464923ec8605ff282f4acbd5909c7d7e3e7e/langchain_openrouter-0.3.1.tar.gz", hash = "sha256:a22e50b73bce0469cff34bc8fc54b33766d5f6ef288e72e440cb1ccb7c62c190", size = 206550, upload-time = "2026-12-21T06:57:38.499Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/db/4459e08ce4789c12df13dcb09df61932fd92055c4c9e06d894b819d3f63b/langchain_openrouter-0.3.0-py3-none-any.whl", hash = "sha256:9bf007157ca80d21f7ded48afab803064a2f51a71d3d28d600b8076f62911552", size = 30583, upload-time = "2026-11-19T15:03:04.663Z" },
+    { url = "https://files.pythonhosted.org/packages/70/18/7531cefe3c4a38d1ed4c9b8da7ec58e0ff66e8e59948337caccc3882f6b7/langchain_openrouter-0.3.1-py3-none-any.whl", hash = "sha256:6b47b85209f9ca4698e028c5c8ea112051dea10b58f3fc9344ee2a089d565365", size = 31653, upload-time = "2026-12-21T06:57:37.321Z" },
 ]
 
 [[package]]
@@ -3554,15 +3554,15 @@ wheels = [
 
 [[package]]
 name = "plotly"
-version = "7.2.0"
+version = "7.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "narwhals" },
     { name = "packaging" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/23/ed969530891a2fd44991f9d4c733ff349d87903b11d75366f1dee607f3ef/plotly-7.2.0.tar.gz", hash = "sha256:0c8299da0556ba9bf18d157f23982d189b627492a6c3cafba9d010b1b6ccb746", size = 6699266, upload-time = "2026-11-24T21:33:02.618Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/72/66/540ab3c6129c5a345a6259b31057488f215cecfccae35c4ce8f94c6436ba/plotly-7.3.0.tar.gz", hash = "sha256:5e7383be226e870a05d0fded519221073d4c28576fe798cf9b8dd209150924d6", size = 6660170, upload-time = "2026-12-23T20:30:41.767Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/43/86c04582164c54476d4dae5c053af82ba70b975f5babbf183ae6e51159b9/plotly-7.2.0-py3-none-any.whl", hash = "sha256:51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854", size = 9702562, upload-time = "2026-11-24T21:33:00.154Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/b3/1bb7b65d04080486c19069a2011dbb0efac4e6e427bb3b8d3f26e2d36626/plotly-7.3.0-py3-none-any.whl", hash = "sha256:b8f1723ead232c788fd26f1d49d2635d99f0040fc3b4a2544c4d90c490af6e95", size = 9670549, upload-time = "2026-12-23T20:30:38.649Z" },
 ]
 
 [[package]]
@@ -3880,7 +3880,7 @@ wheels = [
 
 [[package]]
 name = "pymupdf"
-version = "2.2"
+version = "2.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "networkx" },
@@ -3892,36 +3892,37 @@ dependencies = [
     { name = "pyyaml" },
     { name = "tabulate" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a9/c5/25a5e7d63224bece0196207ab3e8f300abcd079051a79447be370d387e02/pymupdf-2.2.tar.gz", hash = "sha256:593ad37f814496e359dea5c4d7532856842988bf35320cb3e25d03e9438ae236", size = 88978161, upload-time = "2026-11-25T23:20:50.668Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/55/d5/4e1626771ae35ac35e5b26672fbd1e599b7aac6d57697136bc0336bbd61d/pymupdf-2.3.tar.gz", hash = "sha256:607f9569ee023828625fe97fe3e2529a111a9e82841b33f3398acfa742cfca87", size = 89666630, upload-time = "2026-12-18T09:22:52.811Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/cc/8aca7071a36351c04ebe171b967093ba802a0d871450bc6aba3674d90f49/pymupdf-2.2-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:bc54f498f0b0cb0f8c082c0171705369bcc0b4d9856810704cfdc1e31b7c9013", size = 67211491, upload-time = "2026-11-25T23:19:42.585Z" },
-    { url = "https://files.pythonhosted.org/packages/dd/a8/6ee12083cda64555f0af211bce9627530791d3d5564d4861cda107824d61/pymupdf-2.2-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:c682ff3c7a3ee82364409590f970e66a208774564c6bec642c699797351824b7", size = 68342865, upload-time = "2026-11-25T23:19:47.325Z" },
-    { url = "https://files.pythonhosted.org/packages/6e/08/86eee736b37e75bea39286205eb2a8e1c5defad63de7ec86bb6cd8b02a86/pymupdf-2.2-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:62f4e616192d86419f94ce59c9de498e5f735c682908488c1305f4acec8b0dc0", size = 69017977, upload-time = "2026-11-25T23:19:51.859Z" },
-    { url = "https://files.pythonhosted.org/packages/48/fb/66b0ecb2ea76086552a1ba1360a1b25da815d463f3cc58530c9438577898/pymupdf-2.2-cp311-abi3-win_amd64.whl", hash = "sha256:c22e081d07d4b5596ca11c4fda6c8a6bd882205cebe956e063796672374a5e76", size = 63054304, upload-time = "2026-11-25T23:19:56.675Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/40/10f76e4c6696d60c53d2b272471652d3ee7cb81f1a2879fbfdc4e03d62c0/pymupdf-2.3-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:95bab182464023035ad5cefa78b467fa53c296161e928c278645f0badc12bfae", size = 67246685, upload-time = "2026-12-18T09:21:25.59Z" },
+    { url = "https://files.pythonhosted.org/packages/da/c2/d5043cbf6087b151aac329b40223f71bcf897ee6f30d93a58353a80d45f4/pymupdf-2.3-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:5044773c007da38aa8060570145ce93623fcf332fc63cf3dc3484b3d30570d67", size = 68378677, upload-time = "2026-12-18T09:21:30.24Z" },
+    { url = "https://files.pythonhosted.org/packages/24/e7/c3361ddaba40c6608403908a8c722562966af08dbdce85d4fbdde981c21c/pymupdf-2.3-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:2750f14124e11712b714b13a1c51ed6c501901749179587f460149c0ff3f6e22", size = 69048430, upload-time = "2026-12-18T09:21:42.431Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/26/6456d1f90d0099b0ad6b058c0ccc6bc779fd2a1f6c7e0875028b50426554/pymupdf-2.3-cp311-abi3-win_amd64.whl", hash = "sha256:d6c767516bfe00c9b36edbd6f699f8a49638a1504bfeb07b46e248de15513bec", size = 63087546, upload-time = "2026-12-18T09:21:46.838Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/84/b2042facdd791addc8977286bf4dad00e20eefbecbe9d05edf4c8839805e/pymupdf-2.3-cp311-abi3-win_arm64.whl", hash = "sha256:502d97177cac9e5d65c69d0b299c1fe7cbfef56473ff5cf12d27fb10237d5f9f", size = 62999340, upload-time = "2026-12-18T09:21:51.834Z" },
 ]
 
 [[package]]
 name = "pymupdf-layout"
-version = "2.2"
+version = "2.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pymupdf" },
     { name = "pymupdf4llm" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/26/ca/9c420be0671e228fd999fbe79a88194088cddb1a1258fe62518d8c952c49/pymupdf_layout-2.2-py3-none-any.whl", hash = "sha256:098d17df7d7904fe1454a7d605539fd1d9098b876fd881b922fd9f8367245d5c", size = 1043, upload-time = "2026-11-25T23:20:00.111Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/d9/6145ef1e3c192d3698ef20013bdee244a4bef7bf838a32450b46697e67e4/pymupdf_layout-2.3-py3-none-any.whl", hash = "sha256:224f4a876d68bbec91a560c1dd279ee6fa1364353225c67364cb34a6c2229f7d", size = 1498, upload-time = "2026-12-18T09:21:55.501Z" },
 ]
 
 [[package]]
 name = "pymupdf4llm"
-version = "2.2"
+version = "2.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pymupdf" },
     { name = "pymupdf-layout" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/75/35/d010c604b27537edf92d6e3cb1cbbf3eede470c735c3b18e58d09567ac42/pymupdf4llm-2.2-py3-none-any.whl", hash = "sha256:0e453094d318c5b21cd86ff328383b217d432b8b5c22869adbea823ea2303c27", size = 1026, upload-time = "2026-11-25T23:19:59.104Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/dd/4dd5ebb6a76ebc7041cbc1a64498f834c7f6fe623369202cb56d94bf4213/pymupdf4llm-2.3-py3-none-any.whl", hash = "sha256:aa7d6925e5d0955a6eaaec41c4e8a50248c80fadc9a4ff6a80e16b781f4818e2", size = 1024, upload-time = "2026-12-18T09:21:54.492Z" },
 ]
 
 [[package]]
