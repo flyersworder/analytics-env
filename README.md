@@ -18,7 +18,7 @@ A standardized analytics environment template with pre-configured tooling for da
 - **Agent-ready**: `AGENTS.md` gives coding agents (Claude Code, Codex, Cursor, ...) the commands and conventions
 - **CI/CD** with GitHub Actions (lint + test on every PR)
 - **LLM workflows**: example notebooks for text-to-SQL, RAG data Q&A and batch structured extraction, with any provider (Anthropic, OpenAI, Google, Ollama, OpenRouter)
-- **Analytics agent**: `make agent` opens a terminal chat that answers questions about the files in `data/` with read-only SQL and charts
+- **Analytics agent**: `make agent` opens a terminal chat with an analyst that works in a small virtual machine, remembers what you teach it, and saves notes and notebooks to a git branch for you to review
 - **Notebook rendering** with Quarto (HTML and PDF with Plotly support)
 
 ## Quick Start
@@ -57,8 +57,9 @@ analytics-env/
 ├── src/analytics_env/  # Reusable helpers imported by the notebooks (tested)
 ├── scripts/            # Standalone Python scripts
 ├── tests/              # pytest test suite
+├── knowledge/          # The analytics agent's guide and notes
 ├── data/               # Local data (gitignored)
-├── outputs/            # Charts saved by the analytics agent (gitignored)
+├── outputs/            # Charts and executed notebooks from the agents (gitignored)
 ├── pyproject.toml      # Project config, dependencies, tool settings
 ├── .pre-commit-config.yaml  # Hook definitions (used by prek)
 ├── .sqlfluff           # SQL linting rules
@@ -75,7 +76,7 @@ Install only what you need:
 |-------|----------------|-----------------|
 | **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook |
 | **LLM** | `uv sync --extra llm` | LangChain with the Anthropic, OpenAI, Google, Ollama and OpenRouter integrations |
-| **Agent** | `uv sync --extra agent` | [Pax](https://github.com/pydantic/pydantic-ai/tree/main/src/pydantic_ai_pax) and Pydantic AI, for `make agent` |
+| **Agent** | `uv sync --extra agent` | [Pax](https://github.com/pydantic/pydantic-ai/tree/main/src/pydantic_ai_pax) and Pydantic AI, for `make agent` and `make query-agent` |
 | **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm |
 | **Dev** | `uv sync --extra dev` | ruff, pytest, sqlfluff, sqlnbfmt, nbstripout |
 | **All** | `uv sync --all-extras` | Everything above |
@@ -86,23 +87,40 @@ Install only what you need:
 
 ## Analytics Agent
 
-Put CSV or Parquet files in `data/`, set `LLM_MODEL` and its key in `.env` (see [Choosing a model](#choosing-a-model)), then:
+Put CSV or Parquet files in `data/`, set `LLM_MODEL` and its key in `.env` (see [Choosing a model](#choosing-a-model)), then commit your work and run:
 
 ```bash
 make agent
 ```
 
-This opens a chat in [Pax](https://github.com/pydantic/pydantic-ai/tree/main/src/pydantic_ai_pax), Pydantic AI's terminal interface. Each file becomes a table. The agent writes DuckDB SQL to answer your questions, fixes its own errors, and saves interactive charts to `outputs/charts/`. For a single answer without the chat:
+This opens a chat in [Pax](https://github.com/pydantic/pydantic-ai/tree/main/src/pydantic_ai_pax), Pydantic AI's terminal interface. The first start downloads about 700 MB of Linux packages, and so does the first start after `uv.lock` changes.
+
+1. **Ask.** The agent works on a copy of your last commit, with pandas, DuckDB and the other core packages. It can't install more; add them yourself with `uv add`.
+2. **Correct it**, and ask it to note what it learned: "2021 is the last complete year. Note that." Ask for a notebook if you want to keep an analysis.
+3. **Leave with `/exit`.** Its notes and notebooks are saved to a new branch such as `agent/2026-12-30-ev-share`. Your own branch and files stay as they are, and nothing is pushed. If you close the terminal instead, the next `make agent` saves the work.
+4. **Review and merge** with the commands it prints. The next session starts with the notes you merged.
+
+Only notes (`knowledge/*.md`) and notebooks (`notebooks/analyses/*.ipynb`) reach the branch. Notebooks go there without their outputs; the versions with charts and tables are in `outputs/sessions/`. If the agent changed or made anything else, you find it in a zip file there (up to 2 GB per session; links and git files are left out). `knowledge/` must be a real folder, not a link or a submodule.
+
+**Check the notes before you merge them.** Later sessions rely on them, so a wrong figure in a note can turn up in later answers. Read a notebook's code before you run it. Notes and notebook text can also contain figures from your data, so look before you push to a public repo.
+
+The virtual machine has no network access, can only read `data/`, and can't see your `.env` or other files. It needs a Mac with Apple Silicon, or Linux with KVM (not tested yet).
+
+### Query-only agent
+
+`make query-agent` works on any machine and keeps no notes. Each file in `data/` becomes a table. The agent writes DuckDB SQL to answer your questions, fixes its own errors, and saves interactive charts to `outputs/charts/`. For a single answer without the chat:
 
 ```bash
 uv run pydantic-ai-pax --agent analytics_env.agent:launch -p "Which country has the most patents?"
 ```
 
-It has two tools, `query` and `chart`. Both accept only a single `SELECT` on an in-memory copy of your data, so it can't change your files, read others or run commands. Table schemas and query results are sent to your model provider, so don't use a cloud model on data that must stay local; use Ollama instead. Pax also saves your conversations on your machine.
+It has two tools, `query` and `chart`. Both accept only a single `SELECT` on an in-memory copy of your data, so it can't change your files, read others or run commands. To add a tool, write a function in [`agent.py`](src/analytics_env/agent.py) and list it in `build_agent()`.
 
-Running `pax` without `--agent` starts Pax's general coding agent, which does have file and shell access.
+### Privacy
 
-To add a tool, write a function in [`agent.py`](src/analytics_env/agent.py) and list it in `build_agent()`.
+Whatever either agent reads from your data is sent to your model provider, so don't use a cloud model on data that must stay local; use Ollama instead. Pax also saves your conversations on your machine.
+
+Running `pax` by itself starts Pax's general coding agent, which has file and shell access to your machine.
 
 ## LLM Workflows
 
@@ -138,7 +156,8 @@ Anthropic has no embedding models, so pair a Claude `LLM_MODEL` with an OpenAI, 
 | Module | What it does |
 |--------|--------------|
 | `llm.py` | `get_chat_model()`, `get_embeddings()` and `structured()`, which requests native structured output the same way on every provider |
-| `agent.py` | The analytics agent behind `make agent`: its instructions, its tools, and loading `data/` |
+| `agent.py` | The two agents: the query-only one with its tools and data loading, and the one that works in a VM |
+| `repo_agent/` | What `make agent` runs: the copy of the repo, the VM, and saving the work to a branch |
 | `sql.py` | Loads DataFrames into a locked-down DuckDB (no file or network access) and runs only single `SELECT` statements |
 
 ### Local Models with Ollama
@@ -194,7 +213,8 @@ make docs     # Render via Quarto
 |--------|-------------|
 | `make setup` | Install core + LLM + agent + dev deps and git hooks |
 | `make setup-all` | Same, plus the PDF extra |
-| `make agent` | Chat with the analytics agent about the files in `data/` |
+| `make agent` | Chat with the analyst in a VM; it saves notes and notebooks to a branch |
+| `make query-agent` | Chat with the query-only agent about the files in `data/` |
 | `make lint` | Run all git hooks on all files (same as CI) |
 | `make format` | Auto-fix code style |
 | `make sync-hooks` | Set git hook versions to those in `uv.lock` (run when a Dependabot PR fails `test_hook_versions.py`) |

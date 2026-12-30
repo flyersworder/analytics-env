@@ -4,13 +4,14 @@ Instructions for coding agents working in this repository. Humans: start with `R
 
 ## What this is
 
-A GitHub template for analytics projects: Jupyter notebooks for data analysis, SQL on DuckDB, and LLM workflows (text-to-SQL, RAG, batch structured extraction), and an analytics agent that answers questions about the files in `data/`, with shared helpers in `src/analytics_env/`.
+A GitHub template for analytics projects: Jupyter notebooks for data analysis, SQL on DuckDB, and LLM workflows (text-to-SQL, RAG, batch structured extraction), and an analytics agent that answers questions about the files in `data/` and keeps notes, with shared helpers in `src/analytics_env/`.
 
 ## Commands
 
 ```bash
 make setup   # uv sync --extra llm --extra agent --extra dev, then install git hooks (prek)
-make agent   # chat with the analytics agent about data/ (needs a model key in .env)
+make agent   # chat with the analyst in a VM; it saves notes and notebooks to a branch (needs a model key in .env)
+make query-agent  # chat with the query-only agent about data/ (needs a model key in .env)
 make lint    # every git hook on every file; identical to CI
 make format  # ruff fix + format
 make sync-hooks  # set git hook versions to those in uv.lock
@@ -25,7 +26,10 @@ Before finishing any change, run `make lint` and `make test`. Both must pass.
 - `src/analytics_env/`: reusable code, imported by notebooks; covered by tests in `tests/`
   - `llm.py`: `get_chat_model()`, `get_embeddings()`, `structured()`
   - `sql.py`: `connect_readonly()`, `describe_schema()`, `run_select()`
-  - `agent.py`: `build_agent()`, `create()` and `launch()`, the Pydantic AI agent that `make agent` opens in Pax
+  - `agent.py`: `build_agent()`, `create()` and `launch()`, the Pydantic AI agent that `make query-agent` opens in Pax; `build_repo_agent()`, the one for `make agent`
+  - `repo_agent/`: what `make agent` runs: `launch.py` (a session from start to end), `workcopy.py` (the copy the agent works on), `vm.py`, `save.py` (from the copy to a branch)
+  - `knowledge.py`: loads the guide and notes for the agent
+- `knowledge/`: `guide.md` tells the `make agent` analyst how to work; the other files are its notes
 - `notebooks/`: committed without outputs (the `nbstripout` hook strips them)
 - `scripts/`: standalone scripts
 - `tests/`: pytest; `notebook_fakes.py` holds the stand-in LLMs used to run notebooks in CI
@@ -43,7 +47,9 @@ Before finishing any change, run `make lint` and `make test`. Both must pass.
 
 **Analytics agent.**
 - `agent.py` uses Pydantic AI, not LangChain; the `analytics_env.llm` rules above are for the notebooks. It reads the same `LLM_MODEL`, translated by `resolve_model()`.
-- Its tools are its safety boundary. Don't add shell, file or code-execution tools (such as the Harness's `Coder`): they would bypass `run_select()`.
+- The query-only agent's tools are its safety boundary. Never give it shell, file or code-execution tools (such as the Harness's `Coder`): they would bypass `run_select()`.
+- The repo agent (`build_repo_agent()`) has those tools only because its sandbox is a VM. Never run it without one.
+- `repo_agent/save.py` handles files the agent wrote, on the user's machine and before any review. Never run them, follow their links or use git inside the copy, and save only once the VM is gone. Only plainly named files directly in `knowledge/` and `notebooks/analyses/` may reach the branch; anything else goes into a zip file.
 - When a tool fails in a way the model can fix, raise `ModelRetry`. Give each call its own `con.cursor()`: tools run in parallel threads.
 - Test it in `tests/test_agent.py` with a scripted `FunctionModel`, never a real API.
 

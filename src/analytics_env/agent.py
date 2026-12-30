@@ -1,6 +1,6 @@
 """An analytics agent: ask questions about the files in ``data/`` in plain English.
 
-    make agent
+    make query-agent
 
 opens it in Pax, Pydantic AI's terminal interface. From Python:
 
@@ -11,6 +11,9 @@ The model can only do what the tools below allow: run a single SELECT against a
 locked-down in-memory DuckDB (see ``analytics_env.sql``), and save charts to one
 folder. It has no shell and cannot read or change your files. Query results are
 sent to the model provider.
+
+``build_repo_agent()`` returns another agent, which does have a shell: it works on a
+copy of this repo inside a sandbox.
 
 Requires the ``agent`` extra: ``uv sync --extra agent``.
 """
@@ -27,6 +30,7 @@ import duckdb
 import plotly.express as px
 from dotenv import find_dotenv, load_dotenv
 from pydantic_ai import Agent, ModelRetry, RunContext
+from pydantic_ai_harness import Coder
 
 from analytics_env.llm import DEFAULT_LLM_MODEL
 from analytics_env.sql import (
@@ -38,7 +42,10 @@ from analytics_env.sql import (
 
 if TYPE_CHECKING:
     import pandas as pd
+    from pydantic_ai.capabilities import AbstractCapability
     from pydantic_ai.models import Model
+
+    from analytics_env.repo_agent.session import Session
 
 DATA_DIR = Path("data")
 CHART_DIR = Path("outputs/charts")
@@ -59,6 +66,11 @@ when the data can't answer the question.
 
 Tables:
 {schema}"""
+
+REPO_INSTRUCTIONS = """\
+You are this repo's data analyst. You answer questions about its data, and keep what \
+you learn for the next session. You work in `/project`, a copy of the repo; the user \
+reviews your changes before they reach the original. Your guide and notes follow."""
 
 
 @dataclass
@@ -176,6 +188,44 @@ def build_agent(model: Model | str | None = None) -> Agent[AnalyticsDeps, str]:
     return agent
 
 
+def build_repo_agent(
+    session: Session,
+    sandbox: AbstractCapability[None],
+    knowledge: str,
+    model: Model | str | None = None,
+) -> Agent[None, str]:
+    """Return the analyst that works on a session's copy of the repo.
+
+    Its shell runs wherever ``sandbox`` puts it, so that must be isolated from the host.
+    """
+    if model is None or isinstance(model, str):
+        model = resolve_model(model)
+    today = f"Today is {session.started:%Y-%m-%d}."
+    agent = Agent(
+        model,
+        deps_type=type(None),
+        instructions=f"{REPO_INSTRUCTIONS}\n\n{today}\n\n{knowledge}",
+        capabilities=[
+            sandbox,
+            Coder(repo_context=False, skills=False, sub_agents=False),
+        ],
+        defer_model_check=True,
+    )
+
+    # One at a time: each call rewrites the same record.
+    @agent.tool_plain(sequential=True)
+    def name_session(title: str, summary: str) -> str:
+        """Name this session's work for the user's review; a later call replaces it.
+
+        The title becomes the branch name, and the summary the commit message.
+        """
+        session.title, session.summary = title, summary
+        session.write()
+        return f"Session named {title!r}."
+
+    return agent
+
+
 def create() -> tuple[Agent[AnalyticsDeps, str], AnalyticsDeps]:
     """Return the agent and its data, loaded from ``data/``."""
     load_dotenv(find_dotenv(usecwd=True))
@@ -187,7 +237,7 @@ def create() -> tuple[Agent[AnalyticsDeps, str], AnalyticsDeps]:
 
 
 def launch() -> tuple[Agent[AnalyticsDeps, str], AnalyticsDeps]:
-    """``create()`` for ``make agent``: exit with the reason if the data won't load.
+    """``create()`` for ``make query-agent``: exit with the reason if the data won't load.
 
     Pax reports only the type of an exception raised here, not its message.
     """

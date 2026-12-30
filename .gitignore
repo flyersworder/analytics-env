@@ -178,3 +178,7 @@ data/
 
 # windsurf
 .windsurfrules
+
+# repo agent sessions
+.agent/
+.pydantic-ai-harness/

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import nbformat
 import pytest
+import yaml
 from IPython.core.inputtransformer2 import TransformerManager
 
 NOTEBOOKS_DIR = Path("notebooks")
@@ -65,3 +66,11 @@ def test_import_scan_handles_ipython_syntax():
         ]
     )
     assert set(_top_level_imports(nb)) == {"json", "pathlib"}
+
+
+def test_docs_leave_out_the_agents_notebooks():
+    """`make docs` runs what it renders, and a notebook can ask to be executed."""
+    config = yaml.safe_load((NOTEBOOKS_DIR / "_quarto.yml").read_text())
+    render = config["project"]["render"]
+    # Quarto ignores exclusions next to a bare "*", so the suffixes are listed.
+    assert render == ["*.qmd", "*.ipynb", "*.md", "!/analyses/"]

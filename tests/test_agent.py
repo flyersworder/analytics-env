@@ -1,19 +1,24 @@
 """The analytics agent: real tools and DuckDB, with a scripted model (no network)."""
 
+from datetime import datetime
+
 import duckdb
 import pandas as pd
 import pytest
 from pydantic_ai import ModelResponse, TextPart, ToolCallPart, models
+from pydantic_ai.capabilities import LocalWorkspace
 from pydantic_ai.models.function import FunctionModel
 
 from analytics_env.agent import (
     AnalyticsDeps,
     build_agent,
+    build_repo_agent,
     create,
     launch,
     load_tables,
     resolve_model,
 )
+from analytics_env.repo_agent.session import Session
 from analytics_env.sql import connect_readonly
 
 
@@ -205,3 +210,69 @@ def test_ollama_needs_no_extra_setup(monkeypatch):
     monkeypatch.setenv("LLM_MODEL", "ollama:llama3.2")
     model = models.infer_model(resolve_model())
     assert "localhost:11434" in str(model.base_url)
+
+
+@pytest.fixture
+def session(tmp_path):
+    session = Session(folder=tmp_path, base="ddeb0a5", started=datetime(2026, 12, 30))
+    session.copy.mkdir()
+    session.write()
+    return session
+
+
+def run_repo_agent(session, *calls, knowledge=""):
+    """Run the repo agent on a local folder, making one tool call per turn.
+
+    Returns what the model was told first, and the session record after each turn.
+    """
+    infos, records = [], []
+
+    def scripted(messages, info):
+        infos.append(info)
+        records.append(Session.read(session.folder))
+        turn = len(infos) - 1
+        if turn < len(calls):
+            return ModelResponse(parts=[ToolCallPart(*calls[turn])])
+        return ModelResponse(parts=[TextPart("done")])
+
+    workspace = LocalWorkspace(session.copy)
+    agent = build_repo_agent(session, workspace, knowledge, FunctionModel(scripted))
+    assert agent.run_sync("go").output == "done"
+    return infos[0], records
+
+
+def test_repo_agent_is_told_the_notes_as_written(session):
+    info, _ = run_repo_agent(session, knowledge="# ev.md\n\nShare in {2024}: {{x}}")
+    assert "/project" in info.instructions
+    assert "# ev.md\n\nShare in {2024}: {{x}}" in info.instructions
+
+
+def test_repo_agent_knows_the_date_for_its_notes(session):
+    info, _ = run_repo_agent(session)
+    assert f"Today is {session.started:%Y-%m-%d}." in info.instructions
+
+
+def test_repo_agent_has_the_coder_tools_and_name_session(session):
+    info, _ = run_repo_agent(session)
+    assert {tool.name for tool in info.function_tools} == {
+        "read_file",
+        "write_file",
+        "edit_file",
+        "list_files",
+        "grep",
+        "shell",
+        "name_session",
+    }
+
+
+def test_name_session_is_saved_at_once_and_can_be_replaced(session):
+    _, records = run_repo_agent(
+        session,
+        ("name_session", {"title": "EV share", "summary": "By country."}),
+        ("name_session", {"title": "EV prices", "summary": "By model."}),
+    )
+    assert [(r.title, r.summary) for r in records] == [
+        (None, ""),
+        ("EV share", "By country."),
+        ("EV prices", "By model."),
+    ]
