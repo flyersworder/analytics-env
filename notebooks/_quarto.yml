@@ -1,3 +1,12 @@
+project:
+  # The repo agent writes to analyses/, and a notebook can ask to be executed. Move a
+  # notebook up here to publish it. Quarto ignores exclusions next to a bare "*".
+  render:
+    - "*.qmd"
+    - "*.ipynb"
+    - "*.md"
+    - "!/analyses/"
+
 format:
   html:
     embed-resources: true

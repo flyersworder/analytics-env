@@ -1,6 +1,6 @@
 [project]
 name = "analytics-env"
-version = "0.2.0"
+version = "0.3.0"
 description = "A standardized analytics environment template with pre-configured tooling for data science, LLM integration, and document processing"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -45,9 +45,15 @@ dev = [
     "sqlnbfmt>=0.1.0",
 ]
 all = [
+    "analytics-env[agent]",
     "analytics-env[llm]",
     "analytics-env[pdf]",
     "analytics-env[dev]",
+]
+agent = [
+    "nbstripout>=0.9.2",
+    "pydantic-ai-harness[boxlite,coder]>=1.1.0",
+    "pydantic-ai-pax>=1.1.0",
 ]
 
 [build-system]
