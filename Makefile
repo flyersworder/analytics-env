@@ -1,14 +1,19 @@
-.PHONY: setup setup-all lint format sync-hooks test docs clean
+.PHONY: setup setup-all agent lint format sync-hooks test docs clean
 
-# Core + LLM + dev tooling. The pdf extra pulls in docling/torch (several GB),
+# Core + LLM + agent + dev tooling. The pdf extra pulls in docling/torch (several GB),
 # so it is opt-in via `make setup-all`.
 setup:
-	uv sync --extra llm --extra dev
+	uv sync --extra llm --extra agent --extra dev
 	prek install
 
 setup-all:
 	uv sync --all-extras
 	prek install
+
+# Chat with the analytics agent about the files in data/. Uses the long command
+# name because macOS ships an unrelated `pax`.
+agent:
+	uv run --extra agent pydantic-ai-pax --agent analytics_env.agent:launch
 
 # Runs every hook, exactly as CI does.
 lint:

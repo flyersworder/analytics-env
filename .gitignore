@@ -172,6 +172,7 @@ cython_debug/
 
 # data
 conversion_outputs/
+outputs/
 data/
 *.pdf
 

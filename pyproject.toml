@@ -45,9 +45,13 @@ dev = [
     "sqlnbfmt>=0.1.0",
 ]
 all = [
+    "analytics-env[agent]",
     "analytics-env[llm]",
     "analytics-env[pdf]",
     "analytics-env[dev]",
+]
+agent = [
+    "pydantic-ai-pax>=1.1.0",
 ]
 
 [build-system]

@@ -11,13 +11,14 @@ A standardized analytics environment template with pre-configured tooling for da
 
 ## Features
 
-- **Dependency management** with [uv](https://docs.astral.sh/uv/) and modular dependency groups (core, llm, pdf, dev)
+- **Dependency management** with [uv](https://docs.astral.sh/uv/) and modular dependency groups (core, llm, agent, pdf, dev)
 - **Code quality** via [prek](https://github.com/j178/prek) git hooks — ruff (lint + format, `.py` and `.ipynb`), sqlfluff, sqlnbfmt, nbstripout
 - **SQL in notebooks** with DuckDB and `%%sql` cells (jupysql), formatted on commit by sqlnbfmt
 - **Testing** with pytest: helper unit tests, plus every notebook executed end to end in CI (LLM calls replaced by stand-in models, so no keys or cost)
 - **Agent-ready**: `AGENTS.md` gives coding agents (Claude Code, Codex, Cursor, ...) the commands and conventions
 - **CI/CD** with GitHub Actions (lint + test on every PR)
 - **LLM workflows**: example notebooks for text-to-SQL, RAG data Q&A and batch structured extraction, with any provider (Anthropic, OpenAI, Google, Ollama, OpenRouter)
+- **Analytics agent**: `make agent` opens a terminal chat that answers questions about the files in `data/` with read-only SQL and charts
 - **Notebook rendering** with Quarto (HTML and PDF with Plotly support)
 
 ## Quick Start
@@ -38,7 +39,7 @@ cd analytics-env
 make setup
 ```
 
-This installs the core, LLM and dev dependencies and configures git hooks. Use `make setup-all` to add the PDF extra (docling pulls in PyTorch, several GB).
+This installs the core, LLM, agent and dev dependencies and configures git hooks. Use `make setup-all` to add the PDF extra (docling pulls in PyTorch, several GB).
 
 ### Verify
 
@@ -57,6 +58,7 @@ analytics-env/
 ├── scripts/            # Standalone Python scripts
 ├── tests/              # pytest test suite
 ├── data/               # Local data (gitignored)
+├── outputs/            # Charts saved by the analytics agent (gitignored)
 ├── pyproject.toml      # Project config, dependencies, tool settings
 ├── .pre-commit-config.yaml  # Hook definitions (used by prek)
 ├── .sqlfluff           # SQL linting rules
@@ -73,6 +75,7 @@ Install only what you need:
 |-------|----------------|-----------------|
 | **Core** | `uv sync` | pandas, scipy, statsmodels, duckdb, jupysql, plotly (+ kaleido), matplotlib, seaborn, notebook |
 | **LLM** | `uv sync --extra llm` | LangChain with the Anthropic, OpenAI, Google, Ollama and OpenRouter integrations |
+| **Agent** | `uv sync --extra agent` | [Pax](https://github.com/pydantic/pydantic-ai/tree/main/src/pydantic_ai_pax) and Pydantic AI, for `make agent` |
 | **PDF** | `uv sync --extra pdf` | docling, pdfplumber, pymupdf4llm |
 | **Dev** | `uv sync --extra dev` | ruff, pytest, sqlfluff, sqlnbfmt, nbstripout |
 | **All** | `uv sync --all-extras` | Everything above |
@@ -80,6 +83,26 @@ Install only what you need:
 ## SQL Notebook
 
 [sql_analysis.ipynb](notebooks/sql_analysis.ipynb) shows DuckDB with `%%sql` cells: aggregates, CTEs and window functions, saving a query result as a DataFrame for a chart, and querying a Parquet file in place.
+
+## Analytics Agent
+
+Put CSV or Parquet files in `data/`, set `LLM_MODEL` and its key in `.env` (see [Choosing a model](#choosing-a-model)), then:
+
+```bash
+make agent
+```
+
+This opens a chat in [Pax](https://github.com/pydantic/pydantic-ai/tree/main/src/pydantic_ai_pax), Pydantic AI's terminal interface. Each file becomes a table. The agent writes DuckDB SQL to answer your questions, fixes its own errors, and saves interactive charts to `outputs/charts/`. For a single answer without the chat:
+
+```bash
+uv run pydantic-ai-pax --agent analytics_env.agent:launch -p "Which country has the most patents?"
+```
+
+It has two tools, `query` and `chart`. Both accept only a single `SELECT` on an in-memory copy of your data, so it can't change your files, read others or run commands. Table schemas and query results are sent to your model provider, so don't use a cloud model on data that must stay local; use Ollama instead. Pax also saves your conversations on your machine.
+
+Running `pax` without `--agent` starts Pax's general coding agent, which does have file and shell access.
+
+To add a tool, write a function in [`agent.py`](src/analytics_env/agent.py) and list it in `build_agent()`.
 
 ## LLM Workflows
 
@@ -115,6 +138,7 @@ Anthropic has no embedding models, so pair a Claude `LLM_MODEL` with an OpenAI, 
 | Module | What it does |
 |--------|--------------|
 | `llm.py` | `get_chat_model()`, `get_embeddings()` and `structured()`, which requests native structured output the same way on every provider |
+| `agent.py` | The analytics agent behind `make agent`: its instructions, its tools, and loading `data/` |
 | `sql.py` | Loads DataFrames into a locked-down DuckDB (no file or network access) and runs only single `SELECT` statements |
 
 ### Local Models with Ollama
@@ -168,8 +192,9 @@ make docs     # Render via Quarto
 
 | Target | Description |
 |--------|-------------|
-| `make setup` | Install core + LLM + dev deps and git hooks |
+| `make setup` | Install core + LLM + agent + dev deps and git hooks |
 | `make setup-all` | Same, plus the PDF extra |
+| `make agent` | Chat with the analytics agent about the files in `data/` |
 | `make lint` | Run all git hooks on all files (same as CI) |
 | `make format` | Auto-fix code style |
 | `make sync-hooks` | Set git hook versions to those in `uv.lock` (run when a Dependabot PR fails `test_hook_versions.py`) |
